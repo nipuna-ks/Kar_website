@@ -1,0 +1,7 @@
+.env
+.env.*
+node_modules
+tests
+prepare-home.cjs
+.dev.vars*
+.wrangler

@@ -1,0 +1,9 @@
+dist/.dev-reload
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+.dev.vars
+.dev.vars.*
+.wrangler/
