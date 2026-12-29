@@ -17,7 +17,7 @@ const input = (props) => e('input', props);
 const notice = (message, kind='info') => message && e('p', {className:'notice '+kind, role:kind==='error'?'alert':'status'}, message);
 let runtimeConfig=null;
 async function api(path, body) {
-  if (body!==undefined && !(runtimeConfig?.localDev && path==='subscriptions/checkout' && !runtimeConfig?.paymentConfigured)) {
+  if (body!==undefined && !(runtimeConfig?.localDev && (path==='subscriptions/checkout' || path==='subscriptions/validate-vendor') && !runtimeConfig?.paymentConfigured)) {
     const token=await recaptchaToken(path);
     if (token) body={...body,recaptchaToken:token};
   }
@@ -27,8 +27,31 @@ async function api(path, body) {
     body:body===undefined?undefined:JSON.stringify(body)
   });
   const result = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(result.error || 'The service is currently unavailable. Please try again later.');
+  if (!response.ok) {
+    const error=new Error(result.error || 'The service is currently unavailable. Please try again later.');
+    error.status=response.status;
+    error.locked=result.locked===true;
+    error.retryAfterSeconds=Number(result.retryAfterSeconds)||0;
+    throw error;
+  }
   return result;
+}
+function lockCountdownMessage(seconds) {
+  const remain=Math.max(1,Number(seconds)||0);
+  const hours=Math.floor(remain/3600);
+  const minutes=Math.floor((remain%3600)/60);
+  const secs=remain%60;
+  const clock=hours>0
+    ? hours+':'+String(minutes).padStart(2,'0')+':'+String(secs).padStart(2,'0')
+    : minutes+':'+String(secs).padStart(2,'0');
+  const label=remain>=86400
+    ? 'Too many attempts. Please try again in 1 day.'
+    : remain>=3600
+      ? 'Too many attempts. Please try again in 1 hour.'
+      : Math.ceil(remain/60)===1
+        ? 'Too many attempts. Please try again in 1 minute.'
+        : 'Too many attempts. Please try again in '+Math.ceil(remain/60)+' minutes.';
+  return label+' ('+clock+')';
 }
 function useConfig() {
   const [config, setConfig] = useState(null);
@@ -145,7 +168,11 @@ function Signup({locale}) {
   const {country,setCountry}=locale;
   const [code,setCode] = useState(''), [savedQuote,setQuote] = useState(null), [quoteError,setQuoteError] = useState('');
   const [step,setStep] = useState(1), [busy,setBusy] = useState(false), [error,setError] = useState('');
+  const [lockedUntil,setLockedUntil] = useState(0), [lockedEmail,setLockedEmail] = useState('');
+  const [now,setNow] = useState(Date.now());
   const [details,setDetails] = useState({firstName:'',lastName:'',email:'',phone:'',nic:''});
+  const formLocked=lockedUntil>now && details.email.trim().toLowerCase()===lockedEmail;
+  const remainSeconds=formLocked?Math.max(1,Math.ceil((lockedUntil-now)/1000)):0;
   const [verify,setVerify] = useState(false), [terms,setTerms] = useState(false);
   const selectionKey=JSON.stringify([plan,Number(users),country,code.trim()]);
   const quote=savedQuote?.selectionKey===selectionKey?savedQuote:null;
@@ -164,6 +191,33 @@ function Signup({locale}) {
     return ()=>{current=false;clearTimeout(timer);};
   },[plan,users,country,code,config]);
   const update = key => ev => setDetails(d=>({...d,[key]:ev.target.value}));
+  useEffect(()=>{
+    if (!lockedUntil) return;
+    const tick=()=>{
+      const current=Date.now();
+      setNow(current);
+      if (current>=lockedUntil) { setLockedUntil(0); setLockedEmail(''); }
+    };
+    tick();
+    const timer=setInterval(tick,1000);
+    return ()=>clearInterval(timer);
+  },[lockedUntil]);
+  const continueFromDetails = async ev => {
+    ev.preventDefault();
+    if (formLocked || busy) return;
+    setBusy(true); setError('');
+    try {
+      await api('subscriptions/validate-vendor',{email:details.email.trim()});
+      setStep(3);
+    } catch(err) {
+      setError(err.message);
+      if (err.locked || err.status===429) {
+        const seconds=Math.max(1,err.retryAfterSeconds||60);
+        setLockedEmail(details.email.trim().toLowerCase());
+        setLockedUntil(Date.now()+seconds*1000);
+      }
+    } finally { setBusy(false); }
+  };
   const checkout = async () => {
     setBusy(true);setError('');
     try {
@@ -191,16 +245,17 @@ function Signup({locale}) {
           field('Fair Trade Auto discount code (optional)',input({type:'text',autoComplete:'off',value:code,maxLength:80,onChange:ev=>setCode(ev.target.value)})),
           code.trim() && quote?.codeValid && notice('Discount code verified.','success'),notice(quoteError,'error'),
           button('Continue',{type:'submit',disabled:!quote || !!quoteError})),
-        step===2 && e('form',{onSubmit:ev=>{ev.preventDefault();setError('');setStep(3);}},
-          field('First name',input({required:true,maxLength:100,autoComplete:'given-name',value:details.firstName,onChange:update('firstName')})),
-          field('Last name',input({required:true,maxLength:100,autoComplete:'family-name',value:details.lastName,onChange:update('lastName')})),
-          field('Work email',input({required:true,type:'email',maxLength:254,autoComplete:'email',value:details.email,onChange:update('email')})),
-          field('Contact number',input({required:true,type:'tel',maxLength:40,autoComplete:'tel',inputMode:'tel',value:details.phone,onChange:update('phone')})),
-          field(country==='LK'?'NIC number':'National identity number',input({required:true,maxLength:40,autoComplete:'off',value:details.nic,onChange:update('nic')})),
-          e('label',{className:'check'},input({type:'checkbox',required:true,checked:verify,onChange:ev=>setVerify(ev.target.checked)}),
+        step===2 && e('form',{onSubmit:continueFromDetails},
+          field('First name',input({required:true,maxLength:100,autoComplete:'given-name',disabled:formLocked,value:details.firstName,onChange:update('firstName')})),
+          field('Last name',input({required:true,maxLength:100,autoComplete:'family-name',disabled:formLocked,value:details.lastName,onChange:update('lastName')})),
+          field('Work email',input({required:true,type:'email',maxLength:254,autoComplete:'email',disabled:formLocked,value:details.email,onChange:update('email')})),
+          field('Contact number',input({required:true,type:'tel',maxLength:40,autoComplete:'tel',inputMode:'tel',disabled:formLocked,value:details.phone,onChange:update('phone')})),
+          field(country==='LK'?'NIC number':'National identity number',input({required:true,maxLength:40,autoComplete:'off',disabled:formLocked,value:details.nic,onChange:update('nic')})),
+          e('label',{className:'check'},input({type:'checkbox',required:true,disabled:formLocked,checked:verify,onChange:ev=>setVerify(ev.target.checked)}),
             e('span',null,'I wish to verify my details through the DRP and agree to pay USD 0.15 per verification attempt, in addition to my monthly subscription.',
               !locale.language.startsWith('en-') && h('small',{lang:'en',dir:'ltr',className:'original-text'},'I wish to verify my details through the DRP and agree to pay USD 0.15 per verification attempt, in addition to my monthly subscription.'))),
-          e('div',{className:'page-actions'},button('Back',{type:'button',className:'button secondary',onClick:()=>setStep(1)}),button('Continue',{type:'submit'}))),
+          notice(formLocked?lockCountdownMessage(remainSeconds):error,'error'),
+          e('div',{className:'page-actions'},button('Back',{type:'button',className:'button secondary',onClick:()=>setStep(1)}),button(busy?'Checking…':'Continue',{type:'submit',disabled:busy||formLocked}))),
         step===3 && e('div',{className:'review'},
           e('h2',null,'Ownership contact'),e('p',null,details.firstName+' '+details.lastName),e('p',null,details.email),
           e('p',null,details.phone),

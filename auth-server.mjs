@@ -51,6 +51,30 @@ export async function lookupIdentityUser(config,email,fetcher=fetch) {
   };
 }
 
+function identityUserType(user) {
+  const raw=user?.userType??user?.user_type;
+  return typeof raw==='string'?raw.trim().toUpperCase():'';
+}
+
+export async function lookupRegisteredVendor(config,email,fetcher=fetch) {
+  const path=config.identityLookupPath;
+  let response;
+  try {
+    response=await identityPost(config,path,lookupAllowed,{email,includeUser:true},fetcher);
+  } catch {
+    return {configured:true,available:false};
+  }
+  if (!response.configured) return {configured:false};
+  if (response.status<200||response.status>=300) return {configured:true,available:false};
+  const data=response.data||{};
+  const user=typeof data.user==='object'?data.user:null;
+  const exists=data.exists===true||identityUserExists(data);
+  return {
+    configured:true,available:true,
+    exists:exists && identityUserType(user)==='VENDOR'
+  };
+}
+
 export async function identityLogin(config,username,password,fetcher=fetch) {
   const path=config.identityLoginPath;
   let response;

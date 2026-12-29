@@ -1,4 +1,5 @@
 import {calculatePrice} from './src/pricing.mjs';
+import {lookupRegisteredVendor} from './auth-server.mjs';
 
 function paymentServiceBase(config) {
   const base=(config.paymentServiceUrl||'').replace(/\/$/,'');
@@ -62,7 +63,7 @@ export async function postPaymentService(config,path,body,fetcher=fetch) {
     const response=await fetcher(base+path,{
       method:'POST',
       redirect:'error',
-      signal:AbortSignal.timeout(15000),
+      signal:AbortSignal.timeout(30000),
       headers:{
         Accept:'application/json',
         'Content-Type':'application/json',
@@ -75,6 +76,62 @@ export async function postPaymentService(config,path,body,fetcher=fetch) {
   } catch {
     return {configured:true,connected:false,status:0,data:{}};
   }
+}
+
+function lockMessage(retryAfterSeconds) {
+  const seconds=Math.max(1,Number(retryAfterSeconds)||0);
+  if (seconds>=86400) return 'Too many attempts. Please try again in 1 day.';
+  if (seconds>=3600) return 'Too many attempts. Please try again in 1 hour.';
+  const minutes=Math.max(1,Math.ceil(seconds/60));
+  return minutes===1
+    ? 'Too many attempts. Please try again in 1 minute.'
+    : 'Too many attempts. Please try again in '+minutes+' minutes.';
+}
+
+function mapPaymentVendorResult(started) {
+  const data=started.data||{};
+  if (started.status===400) return {status:400,error:'Check the information entered and try again.'};
+  if (started.status===429 || data.locked===true) {
+    const retryAfterSeconds=Number(data.retryAfterSeconds)||0;
+    return {status:429,error:lockMessage(retryAfterSeconds),exists:true,locked:true,retryAfterSeconds,lockStage:Number(data.lockStage)||0};
+  }
+  if (started.status<200 || started.status>=300)
+    return {status:503,error:'The service is currently unavailable. Please try again later.'};
+  if (data.exists===true)
+    return {status:409,error:'This vendor is already registered.',exists:true,locked:false,retryAfterSeconds:0,lockStage:Number(data.lockStage)||0};
+  return {status:200,exists:false,locked:false,retryAfterSeconds:0,lockStage:0};
+}
+
+async function identityVendorVerdict(config,email,fetcher) {
+  const identity=await lookupRegisteredVendor(config,email,fetcher);
+  if (!identity.configured) return null;
+  if (!identity.available)
+    return {status:503,error:'The service is currently unavailable. Please try again later.'};
+  if (!identity.exists) return null;
+  const recorded=await postPaymentService(config,'/api/v1/payment-service/vendors/validate-existing-vendor',{email,confirmedExisting:true},fetcher);
+  if (!recorded.configured || !recorded.connected)
+    return {status:503,error:'The service is currently unavailable. Please try again later.'};
+  const mapped=mapPaymentVendorResult(recorded);
+  if (mapped.status===200)
+    return {status:409,error:'This vendor is already registered.',exists:true,locked:false,retryAfterSeconds:0,lockStage:0};
+  return mapped;
+}
+
+export async function validateExistingVendor(config,email,fetcher=fetch) {
+  const normalized=String(email||'').trim().toLowerCase();
+  if (!normalized || normalized.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized))
+    return {status:400,error:'Check the information entered and try again.'};
+  const started=await postPaymentService(config,'/api/v1/payment-service/vendors/validate-existing-vendor',{email:normalized},fetcher);
+  if ((!started.configured || !started.connected) && paymentDevStubEnabled(config)) {
+    const identityChecked=await identityVendorVerdict(config,normalized,fetcher);
+    return identityChecked||{status:200,exists:false,locked:false,retryAfterSeconds:0,lockStage:0};
+  }
+  if (!started.configured) return {status:503,error:'This service is temporarily unavailable.'};
+  if (!started.connected) return {status:503,error:'The service is currently unavailable. Please try again later.'};
+  const mapped=mapPaymentVendorResult(started);
+  if (mapped.status!==200) return mapped;
+  const identityChecked=await identityVendorVerdict(config,normalized,fetcher);
+  return identityChecked||mapped;
 }
 
 export function paymentCompleteRedirectAllowed(location,config) {
