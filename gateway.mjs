@@ -5,7 +5,7 @@ import {recaptchaReady,assessRecaptcha} from './recaptcha-server.mjs';
 import {isCountry,edgeCountry} from './src/countries.mjs';
 import {calculatePrice,verificationFeeCents} from './src/pricing.mjs';
 import {createTranslator} from './translation-server.mjs';
-import {paymentReady,paymentDevStubEnabled,paymentSuccessUrl,paymentPageUrlAllowed,startSubscriptionCheckout,handleCardSetupReturn,websitePaymentKeyMatches} from './payment-server.mjs';
+import {paymentReady,paymentDevStubEnabled,paymentSuccessUrl,paymentPageUrlAllowed,startSubscriptionCheckout,handleCardSetupReturn,websitePaymentKeyMatches,validateExistingVendor} from './payment-server.mjs';
 import {rememberPendingCheckout,pendingCheckout} from './checkout-pending.mjs';
 import {completeSubscriptionReturn,provisionSubscription,confirmWebsitePayment,finalizePaidCheckout} from './subscription-server.mjs';
 import {identityConfigured} from './identity-server.mjs';
@@ -123,6 +123,7 @@ function payload(route,d) {
   if (route==='auth/reset') return email(d.email) ? {email:d.email.trim()} : null;
   if (route==='auth/logout') return {};
   if (route==='subscriptions/quote') return selection(d);
+  if (route==='subscriptions/validate-vendor') return email(d.email) ? {email:d.email.trim()} : null;
   if (route==='subscriptions/checkout') {
     const s=selection(d), o=d.owner;
     if (!s || !str(d.quoteId,256) || !o || !str(o.firstName,100) || !str(o.lastName,100) ||
@@ -304,7 +305,7 @@ export function createGateway(config,fetcher=fetch) {
     }
     const route=path.startsWith('/api/')?path.slice(5):'';
     const isGet=route==='auth/session' && request.method==='GET';
-    const isPost=['auth/login','auth/logout','auth/reset','subscriptions/quote','subscriptions/checkout','subscriptions/payment-start'].includes(route) && request.method==='POST';
+    const isPost=['auth/login','auth/logout','auth/reset','subscriptions/quote','subscriptions/checkout','subscriptions/payment-start','subscriptions/validate-vendor'].includes(route) && request.method==='POST';
     const isSubscriptionPost=['subscription/complete-return','subscription/provision'].includes(route) && request.method==='POST';
     if (!isGet && !isPost && !isSubscriptionPost) return json(404,{error:'Not found.'});
     const subscriptionApi=configured||config.localDev||paymentConfigured;
@@ -315,7 +316,7 @@ export function createGateway(config,fetcher=fetch) {
       return json(503,{error:'This service is temporarily unavailable.'});
     if (route==='subscriptions/payment-start' && (!paymentConfigured || !checkoutConfigured))
       return json(503,{error:'This service is temporarily unavailable.'});
-    const skipLocalCaptcha=config.localDev && route==='subscriptions/checkout' && !paymentConfigured;
+    const skipLocalCaptcha=config.localDev && (route==='subscriptions/checkout' || route==='subscriptions/validate-vendor') && !paymentConfigured;
     if (RECAPTCHA_ACTIONS[route] && !captchaConfigured && !skipLocalCaptcha)
       return json(503,{error:'Security verification is currently unavailable.'});
     if (isPost || isSubscriptionPost) {
@@ -409,8 +410,15 @@ export function createGateway(config,fetcher=fetch) {
       return json(200,{quoteId:randomUUID(),currency:'USD',monthlyTotal:price.monthlyTotalCents/100,
         verificationFee:verificationFeeCents/100,codeValid,discountApplied,...price});
     }
+    if (route==='subscriptions/validate-vendor') {
+      const checked=await validateExistingVendor(config,data.email,fetcher);
+      if (checked.error) return json(checked.status,{error:checked.error,exists:checked.exists===true,locked:checked.locked===true,retryAfterSeconds:checked.retryAfterSeconds||0,lockStage:checked.lockStage||0});
+      return json(200,{exists:false,locked:false,retryAfterSeconds:0,lockStage:0});
+    }
     if (route==='subscriptions/checkout' && paymentConfigured) {
       try {
+        const checked=await validateExistingVendor(config,data.owner.email,fetcher);
+        if (checked.error) return json(checked.status,{error:checked.error,exists:checked.exists===true,locked:checked.locked===true,retryAfterSeconds:checked.retryAfterSeconds||0,lockStage:checked.lockStage||0});
         const codeValid=!!data.code && data.country==='LK';
         const price=calculatePrice({...data,discountVerified:codeValid});
         rememberPendingCheckout(data.owner.email,{...data,monthlyTotal:price.monthlyTotalCents/100});

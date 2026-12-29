@@ -26,10 +26,13 @@ test('checkout prepares subscription payment step without opening Paycorp',async
       const {event}=JSON.parse(options.body);
       return Response.json({tokenProperties:{valid:true,action:event.expectedAction,hostname:'localhost'},riskAnalysis:{score:0.9}});
     }
+    if (String(url).includes('/vendors/validate-existing-vendor')) {
+      return Response.json({exists:false,locked:false,retryAfterSeconds:0,lockStage:0});
+    }
     throw Error('unexpected '+url);
   });
   const body={plan:'Growth',users:1,country:'LK',code:'',quoteId:'q1',
-    owner:{firstName:'T',lastName:'U',email:'pay@invalid.test',nic:'1'},identityConsent:true,termsAccepted:true,
+    owner:{firstName:'T',lastName:'U',email:'pay@invalid.test',phone:'1',nic:'1'},identityConsent:true,termsAccepted:true,
     recaptchaToken:randomUUID()};
   const response=await gateway(new Request('http://localhost:3000/api/subscriptions/checkout',{
     method:'POST',headers:{'Content-Type':'application/json',Origin:'http://localhost:3000'},body:JSON.stringify(body)
