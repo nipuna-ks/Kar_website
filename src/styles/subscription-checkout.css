@@ -1,0 +1,683 @@
+.subscription-layout :is(.card, .subscription-plan.featured, .contact-form, .account-card)::after {
+  animation: none;
+  content: none;
+}
+
+.connection-dialog.subscription-signup {
+  inline-size: min(100% - 2rem, 30rem);
+  overflow: auto;
+}
+
+.subscription-signup-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.subscription-signup-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  border: 1px solid var(--site-line);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.subscription-signup fieldset {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.subscription-signup .account-password-field input {
+  padding-inline-end: calc(var(--touch-target) + .25rem);
+}
+
+.subscription-signup :is(.password-toggle, [role="alert"]) {
+  color: var(--site-text);
+}
+
+.subscription-signup .fine {
+  margin: -.25rem 0 0;
+}
+
+.connection-dialog.subscription-signup[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: clamp(var(--space-3), 3vw, var(--space-5));
+  overflow: hidden;
+}
+
+.subscription-signup-heading h2 {
+  margin: 0;
+  font-size: var(--type-dialog);
+  line-height: var(--leading-heading);
+  overflow-wrap: anywhere;
+}
+
+.subscription-signup .account-fields {
+  padding: .25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.subscription-signup form {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--site-line);
+  border-radius: .75rem;
+  background: var(--site-report);
+  box-shadow: none;
+}
+
+.subscription-signup :is(label, .fine) {
+  color: var(--site-text);
+}
+
+.subscription-signup .account-fields input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--site-text);
+}
+
+.subscription-signup :focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
+
+/* Keep the dialog within the visible viewport while the keyboard is open. */
+.connection-dialog.subscription-signup[data-compact-viewport] {
+  inset-block-start: calc(var(--signup-visible-top) + 1rem + env(safe-area-inset-top, 0px));
+  inset-block-end: auto;
+  margin-block: 0;
+  max-block-size: calc(var(--signup-visible-height) - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+.subscription-signup .account-fields > p {
+  margin-block: 0;
+}
+
+.account-demo {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  max-inline-size: 35rem;
+}
+
+.account-demo :is(p, h3, .actions, dl) {
+  margin: 0;
+}
+
+.account-demo h3 {
+  font-size: var(--type-dialog);
+}
+
+.account-demo .demo-label {
+  justify-self: start;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--site-line);
+  border-radius: .5rem;
+  color: var(--site-accent);
+  font-size: var(--type-small);
+  font-weight: 700;
+}
+
+.demo-progress {
+  display: grid;
+  gap: .25rem;
+  color: var(--site-text);
+  font-size: var(--type-small);
+  line-height: 1.3;
+}
+
+.demo-progress-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .25rem;
+}
+
+.demo-progress-track span {
+  block-size: .25rem;
+  border-radius: 1rem;
+  background: var(--site-line);
+}
+
+.demo-progress-track span[data-reached="true"] {
+  background: var(--site-accent);
+}
+
+.demo-title-outcome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.demo-title-outcome > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background: var(--site-tint);
+  color: var(--site-accent);
+  font-weight: 700;
+}
+
+.demo-credentials,
+.demo-summary {
+  padding: var(--space-3);
+  border: 1px solid var(--site-line);
+  border-radius: .75rem;
+  background: var(--site-report);
+}
+
+.account-demo :is(input:not([type="radio"]), select) {
+  inline-size: 100%;
+  min-block-size: var(--touch-target);
+}
+
+.account-demo input[type="radio"] {
+  min-block-size: auto;
+  margin: 0;
+  accent-color: var(--site-accent);
+}
+
+.account-demo .demo-plan-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.demo-plan-option,
+.demo-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.demo-plan-option {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: var(--space-2);
+  border: 1px solid var(--site-line);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+
+.demo-plan-option:focus-within,
+.demo-plan-option:has(:checked) {
+  border-color: var(--site-accent);
+  background: var(--site-tint);
+}
+
+.demo-summary dd {
+  max-inline-size: min(32ch, 45vw);
+  overflow-wrap: anywhere;
+  margin: 0;
+  text-align: end;
+}
+
+.account-demo .actions {
+  gap: var(--space-2);
+}
+
+@media (width < 420px) {
+  .demo-plan-option {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .demo-plan-option > span:last-child {
+    grid-column: 2;
+  }
+}
+
+.connection-dialog.subscription-signup:has(.demo-with-invoice) {
+  inline-size: min(100% - 2rem, 62rem);
+  max-inline-size: min(100% - 2rem, 62rem);
+}
+
+@media (horizontal-viewport-segments: 2) {
+  .connection-dialog.subscription-signup:has(.demo-with-invoice) {
+    max-inline-size: calc(var(--left-panel) - 2rem);
+  }
+}
+
+.demo-with-invoice {
+  max-inline-size: none;
+}
+
+.demo-order-layout,
+.demo-order-content,
+.demo-details-form,
+.demo-details-row,
+.demo-invoice {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-3);
+}
+
+.demo-order-layout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  container-type: inline-size;
+}
+
+.demo-details-form label {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.demo-discount-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--site-line);
+}
+
+.demo-discount-entry .demo-discount-message,
+.demo-discount-entry > small {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.demo-discount-entry .demo-discount-message {
+  color: var(--site-accent);
+  font-weight: 700;
+}
+
+.demo-order-layout :is(input, select) {
+  margin: 0;
+}
+
+.demo-invoice {
+  padding: var(--space-4);
+  border: 1px solid var(--site-line);
+  border-radius: .875rem;
+  background: var(--site-panel);
+  border-block-start: 3px solid var(--site-accent);
+}
+
+.demo-invoice ul {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--type-small);
+}
+
+.demo-invoice h4 {
+  margin: 0;
+  line-height: var(--leading-heading);
+}
+
+.demo-invoice-discount {
+  color: #ff9696;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="light"] .demo-invoice-discount {
+  color: #a52929;
+}
+
+.demo-invoice-compact > :nth-child(even) {
+  text-align: end;
+}
+
+.demo-invoice-total {
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--site-line);
+  font-weight: 700;
+}
+
+.demo-invoice dd {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 760px) {
+  .demo-order-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+
+  .demo-order-layout .demo-invoice {
+    grid-area: 1 / 2;
+  }
+
+  .demo-order-layout .demo-order-content {
+    grid-area: 1 / 1;
+  }
+}
+
+@container (min-width: 660px) {
+  .demo-details-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.demo-heading-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.demo-person-row,
+.demo-card-row {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.demo-card-fields {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.demo-card-fields label {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.demo-invoice-compact {
+  display: none;
+}
+
+.demo-review {
+  display: grid;
+  border: 1px solid var(--site-line);
+  border-radius: .75rem;
+  background: var(--site-report);
+}
+
+.demo-review > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.demo-review > div + div {
+  border-block-start: 1px solid var(--site-line);
+}
+
+.demo-review dt {
+  font-weight: 700;
+}
+
+.demo-review dd {
+  grid-column: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.demo-review dd small {
+  display: block;
+}
+
+.demo-review .demo-review-edits {
+  display: flex;
+  grid-area: 1 / 2 / 3;
+}
+
+.demo-text-action {
+  min-block-size: 44px;
+  padding-inline: var(--space-1);
+  color: var(--site-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--type-small);
+}
+
+.demo-card-fields input,
+.demo-card-fields input::placeholder {
+  color: var(--site-text);
+}
+
+.demo-card-fields input::placeholder {
+  opacity: .8;
+}
+
+.demo-card-fields [role="alert"] {
+  font-weight: 700;
+}
+
+.demo-payment-actions .demo-decline {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.connection-dialog.subscription-signup:has(.account-demo)[open] {
+  --demo-dialog-padding: clamp(var(--space-3), 3vw, var(--space-5));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: var(--demo-dialog-padding);
+}
+
+.subscription-signup:has(.account-demo) .subscription-signup-heading h2 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.subscription-signup:has(.account-demo) .subscription-signup-heading {
+  position: absolute;
+  inset-block-start: var(--demo-dialog-padding);
+  inset-inline-end: var(--demo-dialog-padding);
+  z-index: 1;
+}
+
+.account-demo .demo-heading-line {
+  min-block-size: var(--touch-target);
+  padding-inline-end: calc(var(--touch-target) + var(--space-2));
+}
+
+@media (width < 760px), (height < 720px) {
+  .connection-dialog.subscription-signup:has(.account-demo)[open]:not([data-compact-viewport]) {
+    max-block-size: calc(100dvh - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .connection-dialog.subscription-signup:has(.account-demo)[open] {
+    --demo-dialog-padding: var(--space-2);
+  }
+
+  .account-demo,
+  .demo-order-layout,
+  .demo-order-content,
+  .demo-details-form,
+  .account-demo .demo-credentials {
+    gap: var(--space-2);
+  }
+
+  .account-demo :is(.demo-summary, .demo-details-form) {
+    padding: var(--space-2);
+  }
+
+  .account-demo .demo-summary {
+    font-size: var(--type-small);
+  }
+
+  .account-demo .demo-invoice {
+    padding: var(--space-2);
+  }
+
+  .demo-review > div {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .demo-review .demo-review-edits {
+    flex-direction: column;
+  }
+
+  .demo-invoice > :not(.demo-invoice-compact) {
+    display: none;
+  }
+
+  .demo-invoice .demo-invoice-compact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    font-size: var(--type-small);
+    line-height: 1.35;
+  }
+
+  .demo-invoice-compact strong:last-of-type {
+    color: var(--site-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .body-content main .account-demo .actions {
+    margin-block: 0;
+  }
+}
+
+@media (width < 760px) and (not (horizontal-viewport-segments: 2)) {
+  .connection-dialog.subscription-signup:has(.account-demo) {
+    inline-size: min(100% - 1rem, 40rem);
+    max-inline-size: min(100% - 1rem, 40rem);
+  }
+}
+
+@media (width < 420px) {
+  .demo-discount-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-discount-entry .button {
+    justify-self: start;
+  }
+
+  .account-demo .demo-plan-option {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    font-size: var(--type-small);
+  }
+
+  .account-demo .demo-plan-option > span:last-child {
+    grid-column: auto;
+  }
+
+  .account-demo .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .account-demo .actions > .button {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    padding-inline: var(--space-2);
+  }
+
+  .account-demo .demo-payment-actions > .button {
+    flex: 1 1 min-content;
+    white-space: normal;
+    font-size: var(--type-small);
+    line-height: 1.2;
+  }
+}
+
+.signup-terms-consent {
+  display: grid;
+  gap: .125rem;
+  margin-block: .25rem;
+}
+
+.signup-terms-consent > div {
+  display: flex;
+  align-items: flex-start;
+  gap: .625rem;
+}
+
+.subscription-signup .signup-terms-consent input[type="checkbox"] {
+  flex: 0 0 1.125rem;
+  inline-size: 1.125rem;
+  min-block-size: 1.125rem;
+  margin: .2rem 0 0;
+  accent-color: var(--site-accent);
+}
+
+.signup-terms-consent label {
+  cursor: pointer;
+}
+
+.signup-terms-link {
+  justify-self: start;
+  min-block-size: 44px;
+  border: 0;
+  padding: 0;
+  color: var(--site-accent);
+  background: transparent;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.connection-dialog.signup-terms-dialog {
+  inline-size: min(48rem, calc(100% - 1.5rem));
+  max-inline-size: 48rem;
+  max-block-size: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  overflow: hidden;
+}
+
+.signup-terms-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .75rem;
+}
+
+.signup-terms-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+}
+
+.signup-terms-heading h2 {
+  margin: 0;
+  font-size: clamp(1rem, 4vw, 1.375rem);
+  line-height: 1.2;
+}
+
+.signup-terms-close {
+  flex: none;
+}
+
+.signup-terms-body {
+  min-inline-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: .25rem;
+}
+
+.terms-text {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

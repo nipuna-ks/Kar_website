@@ -1,0 +1,403 @@
+/* Shared liquid glass visual system. */
+:root {
+  color-scheme: dark;
+  --navy: #07111f;
+  --navy2: #122d40;
+  --teal: #00bfff;
+  --ink: #eef5ff;
+  --muted: #bccbdc;
+  --line: rgba(210, 235, 255, 0.19);
+  --soft: rgba(110, 173, 213, 0.045);
+  --radius: 22px;
+  --glass: linear-gradient(
+    135deg,
+    rgba(213, 239, 255, 0.1),
+    rgba(147, 197, 224, 0.025)
+  );
+}
+body {
+  background:
+    radial-gradient(ellipse at 10% 0%, #17394c 0, transparent 52%),
+    radial-gradient(ellipse at 95% 85%, #0d3439 0, transparent 50%), #07101d;
+  color: var(--ink);
+}
+header {
+  background: rgba(7, 17, 31, 0.78);
+  border-bottom-color: var(--line);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  backdrop-filter: blur(22px) saturate(130%);
+}
+.brand img {
+  background: #f4f9ff;
+  border-radius: 9px;
+  padding: 4px;
+}
+nav {
+  font-size: 0.875rem;
+  gap: 18px;
+}
+nav a:hover,
+nav a[aria-current],
+.text-link,
+.eyebrow,
+.brand-period {
+  color: var(--teal);
+}
+h1,
+h2,
+h3,
+.section h2,
+.section h3 {
+  color: var(--ink);
+}
+p,
+.intro,
+.fine,
+.card p,
+.section p,
+.editorial p {
+  color: var(--muted);
+}
+.hero,
+.conversion-hero {
+  background: radial-gradient(
+    ellipse at 20% 25%,
+    rgba(66, 158, 170, 0.13),
+    transparent 65%
+  );
+}
+.hero-copy h1 {
+  letter-spacing: -0.055em;
+}
+.hero-copy > p {
+  color: #c9d7e7;
+}
+.hero .eyebrow {
+  color: var(--teal);
+}
+.hero-grid {
+  gap: 34px;
+}
+.soft,
+.subscription-pricing {
+  background: rgba(111, 163, 197, 0.035);
+}
+.card,
+.subscription-plan,
+.ecosystem-grid article,
+.account-card,
+.workflow,
+.comparison > div,
+.stock-journey,
+.calculator,
+.retention > div {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 45px rgba(0, 0, 0, 0.12);
+}
+.card,
+.subscription-plan,
+.ecosystem-grid article {
+  padding: 24px;
+}
+.card h2,
+.card h3,
+.subscription-plan h3,
+.account-card h2,
+.account-card h1 {
+  color: #f0f6ff;
+}
+.subscription-plan.featured {
+  border: 1px solid rgba(138, 239, 221, 0.75);
+  background: linear-gradient(
+    145deg,
+    rgba(95, 224, 199, 0.15),
+    rgba(95, 224, 199, 0.025)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 15px 45px rgba(23, 134, 123, 0.12);
+}
+.plan-fit,
+.plan-price,
+.plan-price strong {
+  color: var(--teal);
+}
+.plan-price small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.plan-fit {
+  font-size: 0.875rem;
+}
+.button {
+  border-radius: 999px;
+  background: linear-gradient(150deg, #b9d8ff, #398bff);
+  color: #09252a;
+  border-color: #9bc8ff;
+  box-shadow:
+    inset 0 1px 0 #eef6ff,
+    0 5px 17px rgba(70, 180, 158, 0.12);
+}
+.button:hover {
+  background: #b9d8ff;
+  border-color: #b9d8ff;
+}
+.button.ghost,
+.button.outline {
+  background: rgba(199, 230, 247, 0.055);
+  border-color: rgba(218, 242, 255, 0.28);
+  color: #e4f5ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.button.ghost:hover,
+.button.outline:hover {
+  background: rgba(199, 230, 247, 0.13);
+  border-color: var(--teal);
+}
+.account-rail {
+  background: linear-gradient(
+    165deg,
+    rgba(151, 211, 234, 0.065),
+    rgba(10, 28, 44, 0.2)
+  );
+  border-left: 1px solid var(--line);
+}
+.account-card {
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+.account-card .account-notice,
+.account-card .account-join,
+.account-divider {
+  color: #bdcede;
+}
+.account-fields input,
+.account-fields input:disabled,
+input,
+select,
+textarea {
+  background: rgba(3, 13, 25, 0.38);
+  border: 1px solid rgba(212, 236, 255, 0.25);
+  color: #f0f6ff;
+  border-radius: 10px;
+}
+input:disabled {
+  opacity: 0.78;
+}
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+select option {
+  background: #102338;
+  color: #f0f6ff;
+}
+label {
+  color: #dce9f6;
+  font-size: 0.875rem;
+}
+.account-fields .button:disabled {
+  background: rgba(194, 229, 249, 0.075);
+  color: #c7d7e8;
+  border-color: rgba(212, 236, 255, 0.2);
+  box-shadow: none;
+}
+.password-toggle {
+  color: #d9e9f4;
+}
+.account-divider::before,
+.account-divider::after {
+  border-color: var(--line);
+}
+.account-remember input {
+  accent-color: #00bfff;
+}
+.account-mobile-link {
+  box-shadow: 0 4px 24px #0008;
+}
+.editorial-photo {
+  border-radius: 18px;
+  border: 1px solid rgba(220, 241, 255, 0.23);
+  box-shadow: 0 18px 45px #0003;
+}
+.workflow-tabs {
+  background: rgba(6, 17, 30, 0.32);
+}
+.workflow-tabs button {
+  color: #ccdceb;
+  background: transparent;
+}
+.workflow-tabs button[aria-selected="true"] {
+  background: rgba(138, 239, 221, 0.13);
+  color: var(--teal);
+}
+.flow-steps span,
+.workflow-heading,
+.flow-footer {
+  background: transparent;
+  color: var(--ink);
+}
+.flow-steps span {
+  border-color: var(--line);
+}
+.pill {
+  color: var(--teal);
+  background: rgba(138, 239, 221, 0.1);
+}
+.comparison > div:last-child {
+  background: rgba(72, 156, 167, 0.12);
+}
+.checklist li {
+  border-color: var(--line);
+  color: #c7d7e8;
+}
+.checklist strong {
+  color: #f0f6ff;
+}
+.checklist li::before {
+  color: var(--teal);
+}
+footer {
+  background: rgba(4, 12, 23, 0.35);
+  border-top: 1px solid var(--line);
+}
+footer h3,
+footer .footer-brand > span {
+  color: #eef5ff;
+}
+footer p,
+footer a,
+.footer-bottom {
+  color: #bccbdc;
+}
+.footer-bottom {
+  border-color: var(--line);
+}
+.menu {
+  background: rgba(200, 230, 248, 0.08);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.skip {
+  background: #142b40;
+  color: #fff;
+}
+:focus-visible {
+  outline-color: var(--teal) !important;
+}
+@media (max-width: 1050px) {
+  .nav {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-block: 14px;
+  }
+  .nav nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px 18px;
+  }
+}
+@media (max-width: 620px) {
+  .nav {
+    padding-block: 0;
+    gap: 0;
+  }
+  .nav nav {
+    gap: 0;
+  }
+  .account-rail {
+    border-bottom: 1px solid var(--line);
+  }
+  .card,
+  .subscription-plan,
+  .ecosystem-grid article {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  header,
+  .account-card,
+  .card,
+  .subscription-plan,
+  .ecosystem-grid article {
+    background: #102235;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media print {
+  body {
+    background: white;
+    color: #15213b;
+  }
+  p,
+  h1,
+  h2,
+  h3,
+  .intro {
+    color: #15213b !important;
+  }
+  .card,
+  .subscription-plan,
+  .ecosystem-grid article {
+    background: white;
+    box-shadow: none;
+  }
+}
+
+/* Keep legacy page introductions and process cards on readable dark surfaces. */
+.page-intro {
+  background: linear-gradient(
+    125deg,
+    rgba(37, 79, 103, 0.42),
+    rgba(11, 31, 48, 0.64)
+  );
+}
+.estimate-flow li,
+.stock-journey > div,
+.console-grid > div,
+form {
+  background: linear-gradient(
+    140deg,
+    rgba(39, 70, 94, 0.92),
+    rgba(16, 37, 56, 0.96)
+  );
+  color: #eef5ff;
+  border-color: var(--line);
+}
+.estimate-flow li::marker {
+  color: var(--teal);
+}
+.estimate-flow strong,
+.estimate-flow span,
+.stock-journey strong {
+  color: #eef5ff;
+}
+.console-top,
+.console-bottom,
+.hero-visual {
+  background: #132b40;
+  color: #dceaf5;
+}
+.mini-bar {
+  background: #29445b;
+}
+@media print {
+  .page-intro,
+  .estimate-flow li,
+  .stock-journey > div {
+    background: white;
+    color: #15213b;
+  }
+  .estimate-flow strong,
+  .estimate-flow span,
+  .stock-journey strong {
+    color: #15213b;
+  }
+}

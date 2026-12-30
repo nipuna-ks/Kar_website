@@ -1,15 +1,23 @@
 {
-  "name": "karstation-web",
+  "name": "karstation-website",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22"},
   "scripts": {
-    "build": "node build.mjs",
-    "start": "node server.mjs",
-    "start:dev": "node --env-file=.env.local server.mjs",
-    "dev": "node dev.mjs",
-    "sync:env": "node scripts/sync-env-from-v199.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "dev": "vite",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run build && npm test && python validate.py"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@babel/parser": "^7.28.5",
+    "vite": "7.3.8"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

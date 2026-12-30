@@ -1,0 +1,79 @@
+.operations-intro .operations-copy > .button { margin-block-end: var(--space-4); }
+.process-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+  align-items: center;
+}
+.process-photo {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: .8rem;
+}
+.process-split > .process-photo {
+  padding: .4rem;
+  border: 1px solid var(--site-line);
+  border-radius: 1.25rem;
+  background: var(--site-card);
+}
+.process-steps {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.process-steps h3 { margin: 0; }
+.process-steps p { margin: var(--space-2) 0 0; color: var(--site-muted); }
+.workflow-example {
+  margin-block-start: .85rem;
+  padding: var(--card-space);
+  border: 1px solid var(--site-line);
+  border-radius: 1rem;
+  background: var(--site-report);
+  color: var(--site-text);
+  --ops-muted: var(--site-muted);
+  --ops-border: var(--site-line);
+}
+.workflow-example > * + * { margin-inline-start: .4rem; }
+.workflow-example-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: .8rem 0 0;
+  padding: 0;
+  gap: .55rem;
+  list-style: none;
+}
+.workflow-example-steps li {
+  padding: .65rem;
+  border: 1px solid var(--site-line);
+  border-radius: .65rem;
+  background: var(--site-tint);
+}
+.workflow-example-steps p { margin: .25rem 0 0; color: var(--site-muted); font-size: .85rem; }
+@container (min-width: 500px) {
+  .workflow-example-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 740px) {
+  .process-split { grid-template-columns: 1fr 1fr; }
+}
+
+@container (min-width: 520px) {
+  .how-it-works .process-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 960px) {
+  .how-it-works .process-checks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.body-content .home-topic-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.home-topic-grid > .card {
+  display: flex;
+  flex-direction: column;
+}
+.home-topic-grid .text-link { margin-block-start: auto; }
+.home-topic-grid > [id] { scroll-margin-block-start: 1rem; }
