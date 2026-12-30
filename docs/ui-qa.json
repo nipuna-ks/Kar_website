@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-23",
+  "framework": "React 19.2 with Vite 7.3.8",
+  "routes_prerendered": 26,
+  "desktop_routes_checked": 26,
+  "desktop_horizontal_overflow": 0,
+  "images_outside_card_bounds": 0,
+  "responsive_widths_checked": [
+    390,
+    650,
+    768
+  ],
+  "interaction_checks": [
+    "mobile menu opens",
+    "international prices update to 0, 30, 70, 130",
+    "password visibility toggles",
+    "workflow tabs change panel content"
+  ],
+  "dependency_audit": "No known vulnerabilities reported by npm audit",
+  "limits": "Viewport simulations, not physical-device certification. Authentication and subscription APIs are not connected.",
+  "responsive_route_checks": 78,
+  "responsive_horizontal_overflow": 0
+}

@@ -1,0 +1,94 @@
+@media screen {
+  body {
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-inline-end: env(safe-area-inset-right, 0px);
+  }
+  header { padding-block-start: env(safe-area-inset-top, 0px); }
+  .connection-dialog {
+    max-inline-size: min(34rem, calc(100% - 2rem));
+    max-block-size: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+}
+@media screen and (min-width: 600px) {
+  body { padding-inline-start: env(safe-area-inset-left, 0px); }
+}
+@media screen and (600px <= width < 900px) {
+  .body-split {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scroll-padding-block-start: 1rem;
+  }
+  .body-split:not(.subscription-layout) { padding-block-end: 4.5rem; }
+  .body-content, .account-rail { flex: none; overflow: visible; }
+  .account-rail {
+    order: -1;
+    border-inline-start: 0;
+    scroll-margin-block-start: 1rem;
+  }
+  .account-rail .account-card { max-inline-size: 29rem; }
+  .account-rail[data-mobile-open="false"] { display: none; }
+  .account-mobile-link {
+    display: inline-flex;
+    position: fixed;
+    z-index: 21;
+    inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
+    inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  .footer-brand .community-links--footer { display: flex; }
+  .community-links--rail { display: none; }
+}
+
+/* Keep content, sign-in and header controls clear of a physical vertical hinge. */
+@media screen and (horizontal-viewport-segments: 2) and (min-width: 600px) {
+  body {
+    --left-panel: calc(env(viewport-segment-width 0 0) - env(safe-area-inset-left, 0px));
+    --right-panel: calc(env(viewport-segment-width 1 0) - env(safe-area-inset-right, 0px));
+    --hinge-gap: max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)));
+  }
+  header .nav,
+  .body-split,
+  .body-split.subscription-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--left-panel)) minmax(0, var(--right-panel));
+    column-gap: var(--hinge-gap);
+  }
+  header .nav {
+    --header-logo-width: clamp(110px, 17vw, 145px);
+    width: 100%;
+  }
+  header .nav > .brand {
+    grid-area: 1 / 1;
+    margin-inline-start: .75rem;
+  }
+  header .nav > .header-controls {
+    grid-area: 1 / 1;
+    margin-inline-end: .5rem;
+  }
+  header .nav > #navigation {
+    grid-area: 1 / 2;
+    gap: .25rem;
+  }
+  header .nav .nav-label-full { display: none; }
+  header .nav .nav-label-compact { display: inline; }
+  .body-split,
+  .body-split:not(.subscription-layout) { padding-block-end: 0; overflow: hidden; }
+  .body-content, .account-rail { overflow: auto; }
+  .account-rail, .account-rail[data-mobile-open="false"] {
+    grid-column: 2;
+    grid-row: 1;
+    display: block;
+    order: initial;
+  }
+  .account-mobile-link, .footer-brand .community-links--footer { display: none; }
+  .community-links--rail { display: flex; }
+}
+
+@media screen and (horizontal-viewport-segments: 2) and (min-width: 600px) {
+  .connection-dialog {
+    max-inline-size: min(34rem, calc(var(--left-panel) - 2rem));
+    margin-inline-start: max(1rem, calc((var(--left-panel) - 34rem) / 2));
+    margin-inline-end: auto;
+  }
+}

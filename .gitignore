@@ -1,9 +1,10 @@
-dist/.dev-reload
+node_modules/
 .env
 .env.*
 !.env.example
-node_modules/
-*.log
-.dev.vars
-.dev.vars.*
-.wrangler/
+.openai/*.tar.gz
+
+__pycache__/
+
+dist/server/
+.prerender/
